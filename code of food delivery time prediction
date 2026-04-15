@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeloCity — Logistics Radar</title>
+<!-- High-tech Typography -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0c;
+  --panel: rgba(20, 20, 25, 0.8);
+  --accent: #00f2ff; /* Cyber Cyan */
+  --accent-glow: rgba(0, 242, 255, 0.3);
+  --danger: #ff2e63;
+  --text: #e0e0e0;
+  --text-dim: #888899;
+  --glass: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+  background-size: 40px 40px;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+/* ── HUD CONTAINER ── */
+.hud-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  padding: 40px 20px;
+  position: relative;
+}
+
+/* Decor Geometry */
+.hud-wrapper::before {
+  content: "SYSTEM STATUS: ACTIVE";
+  position: absolute;
+  top: 0; left: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 30px;
+}
+
+@media (max-width: 900px) {
+  .main-layout { grid-template-columns: 1fr; }
+}
+
+/* ── INPUT PANEL ── */
+.control-panel {
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  padding: 30px;
+  border-radius: 4px;
+  position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.panel-header {
+  margin-bottom: 30px;
+  border-left: 3px solid var(--accent);
+  padding-left: 15px;
+}
+
+.panel-header h1 {
+  font-size: 1.8rem;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+}
+
+.panel-header p {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.input-group { margin-bottom: 20px; }
+
+label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+input[type="text"] {
+  width: 100%;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 12px 15px;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  border-radius: 4px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* ── SLIDER ── */
+.slider-container { margin-top: 30px; }
+.slider-val { float: right; color: var(--accent); font-family: 'JetBrains Mono'; }
+
+input[type="range"] {
+  width: 100%;
+  margin-top: 10px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+/* ── TRAFFIC SELECTOR ── */
+.traffic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.t-node {
+  border: 1px solid var(--border);
+  padding: 15px 5px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.2s;
+  background: rgba(255,255,255,0.02);
+}
+
+.t-node.active {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: #fff;
+}
+
+.launch-btn {
+  width: 100%;
+  margin-top: 30px;
+  padding: 18px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.launch-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 30px var(--accent-glow);
+}
+
+/* ── DISPLAY PANEL ── */
+.display-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.status-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  text-align: center;
+  position: relative;
+}
+
+.radar-circle {
+  width: 120px;
+  height: 120px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  margin-bottom: 20px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-circle::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.eta-value {
+  font-size: 6rem;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(to bottom, #fff, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.eta-unit {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  font-size: 1rem;
+  letter-spacing: 4px;
+}
+
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.data-tile {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 4px;
+}
+
+.data-tile span {
+  display: block;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.data-tile strong {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+#log-stream {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-top: 15px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+</head>
+<body>
+
+<div class="hud-wrapper">
+  <div class="main-layout">
+    
+    <!-- LEFT: Mission Control -->
+    <div class="control-panel">
+      <div class="panel-header">
+        <h1>VeloCity</h1>
+        <p>Logistics Intelligence v4.0.2</p>
+      </div>
+
+      <form id="logistics-form">
+        <div class="input-group">
+          <label>Origin Coordinate Name</label>
+          <input type="text" id="origin" placeholder="POINT A (e.g. Brooklyn)" required>
+        </div>
+
+        <div class="input-group">
+          <label>Destination Terminal</label>
+          <input type="text" id="dest" placeholder="POINT B (e.g. Manhattan)" required>
+        </div>
+
+        <div class="slider-container">
+          <label>Payload Prep Time <span class="slider-val" id="prepVal">10m</span></label>
+          <input type="range" id="prepSlider" min="2" max="90" value="10">
+        </div>
+
+        <div class="slider-container" style="margin-top:20px;">
+          <label>Environmental Friction (Traffic)</label>
+          <div class="traffic-grid">
+            <div class="t-node" data-mult="1.0" onclick="setTraffic(this)">VACUUM</div>
+            <div class="t-node active" data-mult="1.4" onclick="setTraffic(this)">NORMAL</div>
+            <div class="t-node" data-mult="2.0" onclick="setTraffic(this)">CONGESTED</div>
+          </div>
+        </div>
+
+        <button type="submit" class="launch-btn" id="launchBtn">Calculate Trajectory</button>
+      </form>
+      
+      <div id="log-stream">// SYSTEM READY...</div>
+    </div>
+
+    <!-- RIGHT: Telemetry -->
+    <div class="display-panel">
+      <div class="status-card" id="main-display">
+        <div class="radar-circle">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h2 style="color:var(--text-dim); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px;">Estimated Arrival</h2>
+        <div class="eta-value" id="eta-result">--</div>
+        <div class="eta-unit">MINUTES</div>
+      </div>
+
+      <div class="data-grid">
+        <div class="data-tile">
+          <span>Vector Distance</span>
+          <strong id="stat-dist">0.0 KM</strong>
+        </div>
+        <div class="data-tile">
+          <span>Transit Time</span>
+          <strong id="stat-transit">00:00</strong>
+        </div>
+        <div class="data-tile">
+          <span>Load Time</span>
+          <strong id="stat-prep">0 MIN</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/**
+ * VeloCity Core Engine
+ * Powered by OpenCage (Geocoding) and OSRM (Routing)
+ */
+
+const API_KEY = '290229e4619941db878a8b4689e47198'; 
+let trafficMultiplier = 1.4;
+
+// UI Linkage
+const logStream = document.getElementById('log-stream');
+const prepSlider = document.getElementById('prepSlider');
+const prepVal = document.getElementById('prepVal');
+
+prepSlider.oninput = () => prepVal.innerText = prepSlider.value + 'm';
+
+function setTraffic(el) {
+  document.querySelectorAll('.t-node').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  trafficMultiplier = parseFloat(el.dataset.mult);
+}
+
+function updateLog(msg, loading = false) {
+  logStream.innerHTML = loading 
+    ? `<span class="loading-spinner"></span> ${msg}` 
+    : `// ${msg.toUpperCase()}`;
+}
+
+// ── GEOCODING ──
+async function geocode(query) {
+  const url = `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(query)}&key=${API_KEY}&limit=1`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!data.results.length) throw new Error(`Location not found: ${query}`);
+  return data.results[0].geometry;
+}
+
+// ── ROUTING ──
+async function getRouteData(start, end) {
+  const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=false`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.code !== 'Ok') throw new Error("Routing failed");
+  return data.routes[0];
+}
+
+// ── MAIN PROCESS ──
+document.getElementById('logistics-form').onsubmit = async (e) => {
+  e.preventDefault();
+  
+  const originInput = document.getElementById('origin').value;
+  const destInput = document.getElementById('dest').value;
+  const prepTime = parseInt(prepSlider.value);
+  const btn = document.getElementById('launchBtn');
+
+  try {
+    btn.disabled = true;
+    updateLog("Initializing Geocoders...", true);
+
+    const [posA, posB] = await Promise.all([
+      geocode(originInput),
+      geocode(destInput)
+    ]);
+
+    updateLog("Fetching OSRM Road Data...", true);
+    const route = await getRouteData(posA, posB);
+
+    // Calculations
+    const distanceKm = (route.distance / 1000).toFixed(1);
+    const rawTransitMinutes = route.duration / 60;
+    const adjustedTransit = rawTransitMinutes * trafficMultiplier;
+    const finalETA = Math.ceil(adjustedTransit + prepTime + 2); // 2 min buffer
+
+    // Update Telemetry UI
+    document.getElementById('eta-result').innerText = finalETA;
+    document.getElementById('stat-dist').innerText = distanceKm + ' KM';
+    document.getElementById('stat-prep').innerText = prepTime + ' MIN';
+    
+    const h = Math.floor(adjustedTransit / 60);
+    const m = Math.round(adjustedTransit % 60);
+    document.getElementById('stat-transit').innerText = h > 0 ? `${h}h ${m}m` : `${m}m`;
+
+    updateLog("Calculation Complete.");
+    
+    // Aesthetic animation
+    const card = document.getElementById('main-display');
+    card.style.animation = 'none';
+    card.offsetHeight; /* trigger reflow */
+    card.style.border = '1px solid var(--accent)';
+    setTimeout(() => card.style.border = '1px solid var(--border)', 1000);
+
+  } catch (err) {
+    updateLog("Error: " + err.message);
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
+
+</body>
+</html>
